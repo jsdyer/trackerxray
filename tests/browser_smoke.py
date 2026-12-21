@@ -34,6 +34,12 @@ def main():
             page.get_by_text("This page’s measured load", exact=True).wait_for()
             rows = page.locator("#requests tr").count()
             assert rows >= 4, rows
+            page.locator("#peaks button").first.click()
+            expect(page.locator("#detail")).to_be_visible()
+            page.locator("#detail button").first.click()
+            page.locator("#query").fill("no-such-host.zzz")
+            expect(page.locator("#peaks button").first).to_be_disabled()
+            page.locator("#reset-filter").click()
             assert "same-origin requests" in page.locator("#status").inner_text()
             print(f"Current-page Resource Timing returned {rows} locally served entries")
             page.locator("#open").set_input_files(str(folder / "before.har"))

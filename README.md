@@ -67,3 +67,7 @@ The CI browser test records real local Chrome HAR files, exercises comparison an
 <!-- coolcode:guide -->
 Inspect this page’s load, or import your own HAR to see its request waterfall and metadata. Compare two captures by endpoint or exact URL, then inspect individual changes. Make a sanitized copy to remove values, bodies and vendor fields; review what remains before sharing it. All capture processing stays in your browser.
 <!-- /coolcode:guide -->
+
+### Inspect a match
+
+In **Captured requests**, jump directly to the longest measured duration or the largest measured response in the current filters, across all pages. Each shortcut shows how many matching requests supplied that measurement. Missing values are excluded and ties open the first match in the current sort order. Duration and size describe a recorded request and do not establish whether it tracked anyone. The shortcuts work on the parsed rows in this tab.

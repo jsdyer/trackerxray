@@ -41,6 +41,8 @@ function clearCapture() {
   $('clear').hidden = true;
   $('open').value = '';
   $('requests').replaceChildren();
+  $('peaks').replaceChildren();
+  $('peak-note').textContent = '';
   $('hosts').replaceChildren();
   $('detail-fields').replaceChildren();
   $('waterfall-rows').replaceChildren();
@@ -151,8 +153,36 @@ function matchedRows() {
   return rows;
 }
 
+// Only use fields already exposed in the local request table.
+function showPeaks(rows) {
+  const shortcuts = [];
+  for (const [field, name, format] of [['duration','Longest duration',ms], ['size','Largest response',bytes]]) {
+    let best, tied = 0, known = 0;
+    for (const row of rows) {
+      if (!Number.isFinite(row[field]) || row[field] < 0) continue;
+      known++;
+      if (!best || row[field] > best[field]) {
+        best = row;
+        tied = 1;
+      } else if (row[field] === best[field]) tied++;
+    }
+    const button = rowButton('', () => { if (best) inspect(best); });
+    button.disabled = !best;
+    const coverage = number.format(known) + ' of ' + number.format(rows.length) + ' measured';
+    button.append(el('span', name), el('strong', best ? format(best[field]) : 'Unavailable'),
+      el('span', best?.host || 'No measurement'), el('small', coverage + (tied > 1 ? ' · ' + number.format(tied) + ' tied' : '')));
+    shortcuts.push(button);
+  }
+  $('peaks').replaceChildren(...shortcuts);
+  $('peak-note').textContent = rows.length
+    ? 'Across all matching pages. Select a result for details. Ties open the first match in the current order.'
+    : 'No matching requests. Try resetting your filters.';
+}
+
+document.querySelector('a[href="#waterfall-view"]').onclick = () => { $('waterfall-view').open = true; };
 function renderRows() {
   const rows = matchedRows();
+  showPeaks(rows);
   drawWaterfall(rows, config.waterfallRows, inspect);
   const chosen = domainOf(site);
   const pages = Math.max(1, Math.ceil(rows.length / pageSize));
